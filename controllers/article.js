@@ -20,7 +20,14 @@ const getArticleBySlug = (req, res) => {
              slug: req.params.slug },
         include: [{
             model: models.Author,
-    }]
+    },
+    {
+            model: models.Tag,
+            through: {
+                model: models.ArticleTags,
+            }
+        }
+    ],
     })
     .then(article => {
         console.log(article);
@@ -35,7 +42,8 @@ const getArticlesByAuthor = (req, res) => {
     models.Author.findByPk(req.params.authorId, {
         include: [{
             model: models.Article,
-        }]
+        }
+    ]
     })
     .then(author => {
         console.log(author);
