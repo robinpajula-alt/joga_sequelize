@@ -25,6 +25,59 @@ const createArticle = (req, res) => {
     });
 }
 
+const updateArticle = (req, res) => {
+    let id = req.params.id
+
+    // GET - return article data + all authors for the edit form
+    if (req.method === 'GET') {
+        models.Article.findByPk(id)
+        .then(article => {
+            if (!article) {
+                return res.status(404).json({ message: "Article not found" })
+            }
+            return models.Author.findAll()
+            .then(authors => {
+                return res.status(200).json({ article, authors })
+            })
+        })
+        .catch(error => {
+            return res.status(500).send(error.message);
+        });
+    }
+
+    // POST - save changed data into data table
+    else if (req.method === 'POST') {
+        let name = req.body.name
+        let slug = req.body.slug
+        let image = req.body.image
+        let body = req.body.body
+        let author = req.body.author
+
+        models.Article.update({
+            name: name,
+            slug: slug,
+            image: image,
+            body: body,
+            author_id: author
+        }, {
+            where: {
+                id: id
+            }
+        })
+        .then(result => {
+            // result = [number of updated rows]
+            if (result[0] === 0) {
+                return res.status(404).json({ message: "Article not found or nothing changed" })
+            }
+            return res.status(200).json({ message: "Article is updated" })
+        })
+        .catch(error => {
+            return res.status(500).send(error.message);
+        });
+    }
+}
+
 module.exports = {
-    createArticle
+    createArticle,
+    updateArticle
 };
