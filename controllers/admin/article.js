@@ -28,7 +28,6 @@ const createArticle = (req, res) => {
 const updateArticle = (req, res) => {
     let id = req.params.id
 
-    // GET - return article data + all authors for the edit form
     if (req.method === 'GET') {
         models.Article.findByPk(id)
         .then(article => {
@@ -45,7 +44,24 @@ const updateArticle = (req, res) => {
         });
     }
 
-    // POST - save changed data into data table
+    else if (req.method === 'POST' && req.body.action === 'delete') {
+        models.Article.destroy({
+            where: {
+                id: id
+            }
+        })
+        .then(result => {
+            
+            if (result === 0) {
+                return res.status(404).json({ message: "Article not found" })
+            }
+            return res.status(200).json({ message: "Article is deleted" })
+        })
+        .catch(error => {
+            return res.status(500).send(error.message);
+        });
+    }
+
     else if (req.method === 'POST') {
         let name = req.body.name
         let slug = req.body.slug
@@ -65,7 +81,6 @@ const updateArticle = (req, res) => {
             }
         })
         .then(result => {
-            // result = [number of updated rows]
             if (result[0] === 0) {
                 return res.status(404).json({ message: "Article not found or nothing changed" })
             }
